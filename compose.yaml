@@ -1,0 +1,34 @@
+services:
+  rpa-api:
+    build: .
+    image: rpa-browser-api:local
+    container_name: rpa-browser-api
+    restart: unless-stopped
+    shm_size: "1gb"
+    mem_limit: "2560m"
+    ports:
+      - "${PORT:-8000}:8000"
+    environment:
+      HOST: "0.0.0.0"
+      PORT: "8000"
+      LOG_LEVEL: "${LOG_LEVEL:-info}"
+      API_KEY: "${API_KEY:-}"
+      CLOAKBROWSER_LICENSE_KEY: "${CLOAKBROWSER_LICENSE_KEY:-}"
+      HEADLESS: "${HEADLESS:-true}"
+      HUMANIZE: "${HUMANIZE:-false}"
+      PROXY_URL: "${PROXY_URL:-}"
+      GEOIP: "${GEOIP:-false}"
+      MAX_CONCURRENCY: "${MAX_CONCURRENCY:-2}"
+      DEFAULT_TIMEOUT_MS: "${DEFAULT_TIMEOUT_MS:-30000}"
+      MAX_REQUESTS_PER_BROWSER: "${MAX_REQUESTS_PER_BROWSER:-200}"
+    volumes:
+      - cloakbrowser_cache:/root/.cloakbrowser
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+volumes:
+  cloakbrowser_cache:
